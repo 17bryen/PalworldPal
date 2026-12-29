@@ -335,14 +335,18 @@ export function PlayerMarker({ map, follow }: { map: MapIndex; follow: boolean }
 
 const WILD_BADGE = 'position:absolute;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,0.8)'
 const CROWN = '<svg viewBox="0 0 24 24" width="11" height="11"><path fill="#fff" d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z"/></svg>'
-const STAR = '<svg viewBox="0 0 24 24" width="11" height="11"><path fill="#3a2a00" d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.1L12 17.6 5.7 21.3l1.7-7.1L2 9.5l7.1-.6z"/></svg>'
+const STAR = '<svg viewBox="0 0 24 24" width="11" height="11"><path fill="#0e1014" d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.1L12 17.6 5.7 21.3l1.7-7.1L2 9.5l7.1-.6z"/></svg>'
 
-/** A portrait for one or more wild pals of a species, with a count and alpha / lucky badges */
-function wildIcon(g: WildGroup, size: number): L.DivIcon {
-	const ring = g.alpha ? HABITAT_COLORS.alpha : g.lucky ? HABITAT_COLORS.day : 'rgba(232,236,242,0.9)'
+/**
+ * A portrait for one or more wild pals of a species, with a count and alpha / lucky badges. The ring
+ * follows the game's colors: red for alphas, blue for lucky pals, yellow once you've caught
+ * CATCH_TARGET of the species, white before that.
+ */
+function wildIcon(g: WildGroup, size: number, caught: boolean): L.DivIcon {
+	const ring = g.alpha ? HABITAT_COLORS.alpha : g.lucky ? HABITAT_COLORS.both : caught ? HABITAT_COLORS.day : 'rgba(232,236,242,0.9)'
 	const badges = [
 		g.alpha && `<span style="${WILD_BADGE};left:-4px;top:-4px;background:${HABITAT_COLORS.alpha}">${CROWN}</span>`,
-		g.lucky && `<span style="${WILD_BADGE};right:-4px;top:-4px;background:${HABITAT_COLORS.day}">${STAR}</span>`,
+		g.lucky && `<span style="${WILD_BADGE};right:-4px;top:-4px;background:${HABITAT_COLORS.both}">${STAR}</span>`,
 		g.count > 1 &&
 			`<span style="position:absolute;right:-5px;bottom:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#0e1014;border:1.5px solid #e8ecf2;color:#e8ecf2;font:700 11px/14px Roboto,system-ui,sans-serif;text-align:center">${g.count}</span>`
 	]
@@ -371,6 +375,7 @@ function wildTooltip(g: WildGroup): string {
 export function WildPalMarkers({ map, size, interactive = false, visible = true }: { map: MapIndex; size: number; interactive?: boolean; visible?: boolean }) {
 	const leaflet = useMap()
 	const wild = useWildPals()
+	const catches = useStoreSelect((s) => s.catches)
 	const [zoom, setZoom] = useState(() => leaflet.getZoom())
 	useEffect(() => {
 		const onZoom = () => setZoom(leaflet.getZoom())
@@ -386,7 +391,8 @@ export function WildPalMarkers({ map, size, interactive = false, visible = true 
 		const groups = groupWildPals(wild, map, (size * 0.9 * UNIT) / 2 ** zoom)
 		const layer = L.layerGroup()
 		for (const g of groups) {
-			const marker = L.marker(toLatLng(g.px, g.py), { icon: wildIcon(g, size), interactive, keyboard: false, zIndexOffset: g.alpha || g.lucky ? 600 : 500 })
+			const caught = (catches[g.palId] ?? 0) >= CATCH_TARGET
+			const marker = L.marker(toLatLng(g.px, g.py), { icon: wildIcon(g, size, caught), interactive, keyboard: false, zIndexOffset: g.alpha || g.lucky ? 600 : 500 })
 			if (interactive) marker.bindTooltip(wildTooltip(g), { direction: 'top', offset: [0, -size / 2] })
 			layer.addLayer(marker)
 		}
@@ -394,7 +400,7 @@ export function WildPalMarkers({ map, size, interactive = false, visible = true 
 		return () => {
 			layer.remove()
 		}
-	}, [leaflet, wild, map, zoom, size, interactive, visible])
+	}, [leaflet, wild, map, zoom, size, interactive, visible, catches])
 	return null
 }
 
