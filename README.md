@@ -56,10 +56,11 @@ The Palbox, live map, wild pals, collected effigies and catch counts come from t
 
 ## Install
 
-1. Download `PalworldPal-<version>-portable.exe` from the newest entry in
-   [Releases](../../releases).
-2. Run it. There is no installer; the exe is the whole app. Windows SmartScreen may warn about an
-   unrecognized app because the exe isn't code-signed: click **More info**, then **Run anyway**.
+1. From the newest entry in [Releases](../../releases), download either:
+   - `PalworldPal-<version>-setup.exe`, which installs the app with a Start menu shortcut, or
+   - `PalworldPal-<version>-portable.exe`, which runs as is with nothing to install.
+2. Run it. Windows SmartScreen may warn about an unrecognized app because the exe isn't
+   code-signed: click **More info**, then **Run anyway**.
 
 Your lists and settings are saved in `%APPDATA%\palbreeder`, so a newer exe picks up where the
 old one left off.
@@ -96,7 +97,7 @@ npm run dev
 - `npm run dev:web` serves the UI in a browser without the Electron window; add `?fakebridge`
   to the URL to simulate a player walking around with a synced Palbox.
 - `npm test` runs the tests.
-- `npm run package` builds the portable exe into `release/<version>/`.
+- `npm run package` builds the installer and portable exe into `release/<version>/`.
 - `npm run data`, `npm run recipes`, `npm run expeditions` and `npm run icons` regenerate the game
   data and icons after a game update (see [Data sources](#data-sources)).
 

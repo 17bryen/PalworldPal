@@ -11,7 +11,7 @@
 		"dev": "vite",
 		"dev:web": "vite --mode web",
 		"build": "tsc && vite build",
-		"package": "tsc && vite build --mode package && electron-builder --win portable",
+		"package": "tsc && vite build --mode package && electron-builder --win",
 		"data": "node scripts/build-data.mjs",
 		"expeditions": "node scripts/build-expeditions.mjs",
 		"recipes": "node scripts/build-recipes.mjs",
