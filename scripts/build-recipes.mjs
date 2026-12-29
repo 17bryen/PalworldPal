@@ -1,5 +1,5 @@
 // Builds src/data/recipes.json: every craftable item and buildable structure with its materials,
-// from paldb.cc (game data v1.0.5). Gear comes in blueprint tiers (Common to Legendary), each its
+// from paldb.cc (game data v1.1.0). Gear comes in blueprint tiers (Common to Legendary), each its
 // own recipe. Item pages add how many one craft makes and where it's crafted. Run with
 // `npm run recipes`, then `npm run icons` for any new icons. Set RECIPES_CACHE to a folder to keep
 // the downloaded pages between runs.
@@ -191,7 +191,7 @@ const used = new Set(all.flatMap((i) => [...i.tiers, ...(i.alternatives ?? [])].
 const materialsOut = {}
 for (const id of used) materialsOut[id] = { name: names[id] ?? materialNames.get(id) ?? id.replace(/_/g, ' '), icon: icons.get(id) ?? null }
 
-writeFileSync(OUT, JSON.stringify({ source: `paldb.cc (game data v1.0.5), ${new Date().toISOString().slice(0, 10)}`, items: all, materials: materialsOut }))
+writeFileSync(OUT, JSON.stringify({ source: `paldb.cc (game data v1.1.0), ${new Date().toISOString().slice(0, 10)}`, items: all, materials: materialsOut }))
 const counts = {}
 for (const i of all) counts[i.category ?? i.group] = (counts[i.category ?? i.group] ?? 0) + 1
 console.log(`Wrote ${all.length} recipes (${JSON.stringify(counts)}), ${Object.keys(materialsOut).length} materials`)
